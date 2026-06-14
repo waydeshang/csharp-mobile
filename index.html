@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>C# 算法学习调试器-手机版</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --line: #e5e7eb;
+      --brand: #2563eb;
+      --brand-dark: #1d4ed8;
+      --ok: #047857;
+      --warn: #b45309;
+      --bad: #b91c1c;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 40%, #f8fafc 100%);
+      color: var(--text);
+    }
+
+    header {
+      padding: 22px 16px 12px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 7vw, 42px);
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 14px 36px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    @media (min-width: 920px) {
+      .grid {
+        grid-template-columns: 1.25fr 0.75fr;
+        align-items: start;
+      }
+    }
+
+    section, .card {
+      background: rgba(255,255,255,0.94);
+      border: 1px solid rgba(226,232,240,0.95);
+      border-radius: var(--radius);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .section-body {
+      padding: 14px 16px 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, select {
+      font: inherit;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      min-height: 40px;
+    }
+
+    button {
+      padding: 9px 14px;
+      cursor: pointer;
+      font-weight: 650;
+      touch-action: manipulation;
+    }
+
+    button.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    button.primary:active { background: var(--brand-dark); }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    select {
+      padding: 8px 34px 8px 12px;
+      max-width: 100%;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    textarea {
+      width: 100%;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      font: 14px/1.55 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      outline: none;
+      background: var(--code-bg);
+      color: var(--code-text);
+      tab-size: 4;
+    }
+
+    textarea:focus {
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.14);
+    }
+
+    #code {
+      min-height: 430px;
+    }
+
+    #stdin {
+      min-height: 88px;
+      background: #111827;
+    }
+
+    .output {
+      margin: 0;
+      min-height: 110px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      background: #0b1020;
+      color: #dbeafe;
+      border-radius: 14px;
+      padding: 13px;
+      font: 14px/1.55 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .dot.bad { background: var(--bad); }
+
+    .hint-list, .exercise-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .hint-list li, .exercise {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .exercise {
+      cursor: pointer;
+    }
+
+    .exercise strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .tag {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      background: #dbeafe;
+      color: #1e40af;
+      margin-right: 6px;
+      margin-top: 8px;
+    }
+
+    .analysis {
+      display: grid;
+      gap: 10px;
+    }
+
+    .analysis article {
+      border-left: 4px solid #bfdbfe;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px 12px;
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .analysis article h3 {
+      margin: 0 0 4px;
+      font-size: 15px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .two {
+      display: grid;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .two { grid-template-columns: 1fr 1fr; }
+    }
+
+    a { color: var(--brand); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>C# 算法学习调试器</h1>
+    <p class="subtitle">适合中职 C# 算法入门教学：学生可在手机浏览器中编写命令行程序，运行后查看输出、错误提示和代码讲解，严格遵守关键字的大小写规则。</p>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section>
+        <div class="section-head">
+          <h2>代码编辑</h2>
+          <div class="toolbar">
+            <select id="sampleSelect" aria-label="选择示例">
+              <option value="hello">示例：输出与变量</option>
+              <option value="ifelse">示例：if else 判断</option>
+              <option value="forloop">示例：for 循环求和</option>
+              <option value="whileloop">示例：while 输入累加</option>
+              <option value="array">示例：数组最大值</option>
+              <option value="class">示例：类与对象</option>
+              <option value="struct">示例：结构体</option>
+            </select>
+            <button id="loadSampleBtn">载入示例</button>
+          </div>
+        </div>
+        <div class="section-body">
+          <label for="code">操作步骤：1 选择待学习的示例；2 点击载入示例；3 在下方编辑代码；4 点击运行代码。</label>
+          <textarea id="code" spellcheck="false"></textarea>
+          <div class="toolbar" style="margin-top:12px;">
+            <button class="primary" id="runBtn">运行代码</button>
+            <button id="explainBtn">讲解代码</button>
+            <button id="clearBtn">清空输出</button>            
+          </div>
+          <p class="small">C# 代码，建议保留完整的 <code>class Program</code> 和 <code>Main</code> 方法，便于兼容在线编译器。如程序无误，但运行代码未成功，有可能是网络问题，请点击运行代码再次尝试。</p>
+        </div>
+      </section>
+     <section>
+     <div class="section-head">
+        <h2>输入与运行结果</h2>
+        <span class="status"><span id="statusDot" class="dot"></span><span id="statusText">准备就绪</span></span>
+      </div>
+      <div class="section-body">
+        <div>
+          <label for="stdin">标准输入。多行输入时，每个数据换一行，对应 <code>Console.ReadLine()</code>。</label>
+          <textarea id="stdin" spellcheck="false" placeholder="例如：&#10;80&#10;95&#10;70"></textarea>
+        </div>
+        <div>
+          <label>输出 / 编译错误 / 运行错误</label>
+          <pre id="output" class="output">点击“运行代码”后，这里会显示运行结果。</pre>
+        </div>
+      </div>
+    </section>
+    
+      <section>
+        <div class="section-head">
+          <h2>代码讲解与错误提示</h2>
+          <button id="refreshExplainBtn">刷新讲解</button>
+        </div>
+        <div class="section-body">
+          <div id="analysis" class="analysis"></div>
+        </div>
+      </section>
+    
+      <aside class="card">
+        <div class="section-head">
+          <h2>本期课堂习题</h2>
+          <label for="code">操作步骤：1 点击例题；2 在上方编辑代码；3 点击运行代码并调试</label>
+        </div>
+        <div class="section-body">
+          <p id="exerciseConfigStatus" class="small">正在读取习题配置...</p>
+          <ul class="exercise-list" id="exerciseList"></ul>
+        </div>
+      </aside>
+    </div>
+
+    
+    <section>
+      <div class="section-head">
+        <h2>其他说明</h2>
+      </div>
+      <div class="section-body">
+        <ul class="hint-list">
+          <li><strong>注意事项：</strong> 请不要让学生输入账号、密码、身份证号等隐私信息。</li>
+          <li><strong>平台说明：</strong> 本平台仅可以编译命令行程序，适合个人练习。</li>
+          <li><strong>后续可升级：</strong>如果有更好的建议、意见请留言，谢谢。</li>
+          <li><strong>作者：</strong>任丘市职教中心-计算机应用专业-shang</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const WANDA_BOX_API = "https://wandbox.org/api/compile.json";
+    const CSHARP_COMPILER = "mono-6.12.0.199";
+
+    const samples = {
+      hello: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int age = 16;
+        double score = 92.5;
+        string name = "小明";
+        bool passed = false;
+
+        Console.WriteLine("姓名：" + name);
+        Console.WriteLine("年龄：" + age);
+        Console.WriteLine("成绩：" + score);
+        Console.WriteLine("是否及格：" + passed);
+    }
+}`,
+      ifelse: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.Write("请输入成绩：");
+        int score = int.Parse(Console.ReadLine());
+
+        if (score >= 90)
+        {
+            Console.WriteLine("优秀");
+        }
+        else if (score >= 60)
+        {
+            Console.WriteLine("及格");
+        }
+        else
+        {
+            Console.WriteLine("需要继续努力");
+        }
+    }
+}`,
+      forloop: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int sum = 0;
+        for (int i = 1; i <= 100; i++)
+        {
+            sum += i;
+        }
+
+        Console.WriteLine("1 到 100 的和是：" + sum);
+    }
+}`,
+      whileloop: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int sum = 0;
+        int count = 0;
+
+        while (count < 3)
+        {
+            Console.Write("请输入一个整数：");
+            int n = int.Parse(Console.ReadLine());
+            sum += n;
+            count++;
+        }
+
+        Console.WriteLine("三个数的和是：" + sum);
+    }
+}`,
+      array: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int[] scores = { 78, 92, 85, 66, 99 };
+        int max = scores[0];
+
+        for (int i = 1; i < scores.Length; i++)
+        {
+            if (scores[i] > max)
+            {
+                max = scores[i];
+            }
+        }
+
+        Console.WriteLine("最高分是：" + max);
+    }
+}`,
+      class: `using System;
+
+class Student
+{
+    public string Name;
+    public int Score;
+
+    public void Show()
+    {
+        Console.WriteLine(Name + " 的成绩是 " + Score);
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        Student stu = new Student();
+        stu.Name = "小红";
+        stu.Score = 88;
+        stu.Show();
+    }
+}`,
+      struct: `using System;
+
+struct Point
+{
+    public int X;
+    public int Y;
+}
+
+class Program
+{
+    static void Main()
+    {
+        Point p;
+        p.X = 3;
+        p.Y = 4;
+
+        Console.WriteLine("坐标：(" + p.X + ", " + p.Y + ")");
+    }
+}`
+    };
+
+    const sampleInputs = {
+      hello: "",
+      ifelse: "85",
+      forloop: "",
+      whileloop: "3\n5\n7",
+      array: "",
+      class: "",
+      struct: ""
+    };
+
+    const defaultExercises = [
+      {
+        title: "判断是否为7的倍数",
+        keyword: "if else",
+        tags: ["if else", "输入"],
+        prompt: "输出500以内是7的倍数的整数。",
+        input: "",
+        expectedOutput: "",
+        answerNote: "答案不唯一，只要根据分数区间输出正确等级即可。",
+        starter: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        for (int i = 1; i <= 50; i++)
+        {
+            // 请在这里完成判断
+            {
+                Console.WriteLine("" + i + "是7的倍数");
+            }
+        }
+
+        
+    }
+}`
+      },
+      {
+        title: "求 1 到 n 的和",
+        keyword: "for",
+        tags: ["for", "累加"],
+        prompt: "输入一个正整数 n，使用 for 循环计算 1+2+...+n。",
+        input: "100",
+        expectedOutput: "5050",
+        answerNote: "可以使用 for、while 或公式计算，只要输出 5050 即可。",
+        starter: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int n = int.Parse(Console.ReadLine());
+        int sum = 0;
+
+        // 请使用 for 循环完成累加
+
+        Console.WriteLine(sum);
+    }
+}`
+      },
+      {
+        title: "数组平均分",
+        keyword: "数组",
+        tags: ["数组", "循环"],
+        prompt: "已有 5 个学生成绩，计算并输出平均分。",
+        input: "",
+        expectedOutput: "85",
+        answerNote: "可以先求总分再除以数组长度，也可以使用其他遍历方式。",
+        starter: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int[] scores = { 80, 90, 75, 88, 92 };
+        int sum = 0;
+
+        // 请遍历数组求和，并输出平均分
+    }
+}`
+      },
+      {
+        title: "设计学生类",
+        keyword: "类",
+        tags: ["类", "对象"],
+        prompt: "定义 Student 类，包含 Name、Score 字段和 Show 方法，然后创建对象并输出信息。",
+        input: "",
+        expectedOutput: "小红 的成绩是 88",
+        answerNote: "类名、字段名可以不同，只要能创建对象并输出学生信息即可。",
+        starter: samples.class
+      }
+    ];
+
+    let exercises = [...defaultExercises];
+
+    const codeEl = document.querySelector("#code");
+    const stdinEl = document.querySelector("#stdin");
+    const outputEl = document.querySelector("#output");
+    const statusDot = document.querySelector("#statusDot");
+    const statusText = document.querySelector("#statusText");
+    const analysisEl = document.querySelector("#analysis");
+    const sampleSelect = document.querySelector("#sampleSelect");
+    const runBtn = document.querySelector("#runBtn");
+    const exerciseConfigStatusEl = document.querySelector("#exerciseConfigStatus");
+
+    function setStatus(type, text) {
+      statusDot.className = "dot" + (type ? " " + type : "");
+      statusText.textContent = text;
+    }
+
+    function loadSample(key) {
+      codeEl.value = samples[key] || samples.hello;
+      stdinEl.value = sampleInputs[key] || "";
+      outputEl.textContent = "示例已载入。可以直接运行，也可以修改后再运行。";
+      setStatus("", "准备就绪");
+      explainCode();
+    }
+
+    function renderExercises() {
+      const list = document.querySelector("#exerciseList");
+      list.innerHTML = "";
+      exercises.forEach((item, index) => {
+        const tags = normalizeTags(item);
+        const li = document.createElement("li");
+        li.className = "exercise";
+        li.innerHTML = `<strong>${index + 1}. ${escapeHtml(item.title || "未命名习题")}</strong><span>${escapeHtml(item.prompt || "")}</span><div>${tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>`;
+        li.addEventListener("click", () => {
+          codeEl.value = item.starter || item.code || "";
+          stdinEl.value = item.input || "";
+          outputEl.textContent = buildExerciseHint(item);
+          setStatus("", "已载入习题");
+          explainCode();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        list.appendChild(li);
+      });
+    }
+
+    function normalizeTags(item) {
+      const tags = Array.isArray(item.tags) ? item.tags : [];
+      const keyword = item.keyword ? String(item.keyword).split(/[，,、\s]+/).filter(Boolean) : [];
+      return [...new Set([...keyword, ...tags])].slice(0, 5);
+    }
+
+    function buildExerciseHint(item) {
+      const lines = [
+        "习题代码已载入。请先补全代码，再点击运行。",
+        "",
+        "题目：" + (item.prompt || item.title || "未填写"),
+      ];
+      if (item.keyword) lines.push("关键字：" + item.keyword);
+      if (item.input) lines.push("测试输入：\n" + item.input);
+      if (item.expectedOutput) lines.push("参考运行结果：" + item.expectedOutput);
+      if (item.answerNote) lines.push("说明：" + item.answerNote);
+      return lines.join("\n");
+    }
+
+    async function loadExerciseConfig() {
+      try {
+        const response = await fetch("exercises.config.json?ts=" + Date.now(), { cache: "no-store" });
+        if (!response.ok) throw new Error("未找到配置文件");
+
+        const config = await response.json();
+        const configuredExercises = Array.isArray(config) ? config : config.exercises;
+        if (!Array.isArray(configuredExercises) || configuredExercises.length === 0) {
+          throw new Error("配置文件中没有有效习题");
+        }
+
+        exercises = configuredExercises.map(normalizeExercise).filter(item => item.title && (item.starter || item.code));
+        if (exercises.length === 0) throw new Error("配置文件中没有可展示的习题");
+        exerciseConfigStatusEl.textContent = "本期共 " + exercises.length + " 道习题。";
+      } catch (error) {
+        exercises = [...defaultExercises];
+        exerciseConfigStatusEl.textContent = "未读取到外部配置，当前使用内置默认习题。";
+      }
+      renderExercises();
+    }
+
+    function normalizeExercise(item) {
+      return {
+        title: String(item.title || item.name || "").trim(),
+        keyword: String(item.keyword || item.keywords || "").trim(),
+        tags: Array.isArray(item.tags) ? item.tags : [],
+        prompt: String(item.prompt || item.question || item.description || "").trim(),
+        starter: String(item.starter || item.code || "").trim(),
+        input: String(item.input || item.stdin || "").replace(/\r\n/g, "\n"),
+        expectedOutput: String(item.expectedOutput || item.answer || item.correctAnswer || "").trim(),
+        answerNote: String(item.answerNote || item.note || "").trim()
+      };
+    }
+
+    async function runCode() {
+      const code = codeEl.value.trim();
+      if (!code) {
+        outputEl.textContent = "请先输入 C# 代码。";
+        setStatus("warn", "缺少代码");
+        return;
+      }
+
+      const inputCheck = checkInputBeforeRun(code, stdinEl.value);
+      if (!inputCheck.ok) {
+        outputEl.textContent = inputCheck.message;
+        setStatus("warn", "缺少输入");
+        explainCode({ program_error: inputCheck.message });
+        return;
+      }
+
+      runBtn.disabled = true;
+      setStatus("", "正在编译和运行...");
+      outputEl.textContent = "正在连接在线编译器，请稍等。";
+
+      const payload = {
+        compiler: CSHARP_COMPILER,
+        code: prepareCodeForRun(code),
+        stdin: stdinEl.value,
+        options: "",
+        "compiler-option-raw": "",
+        "runtime-option-raw": "",
+        save: false
+      };
+
+      try {
+        const response = await fetch(WANDA_BOX_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error("在线编译服务返回异常：" + response.status);
+        }
+
+        const result = await response.json();
+        const compileError = cleanOutput(result.compiler_error || result.compiler_message || "");
+        const runOutput = cleanOutput(result.program_output || "");
+        const runError = cleanOutput(result.program_error || "");
+        const runMessage = cleanOutput(result.program_message || "");
+
+        if (compileError) {
+          outputEl.textContent = "编译错误：\n" + simplifyError(compileError);
+          setStatus("bad", "编译失败");
+        } else if (runError) {
+          outputEl.textContent = "运行错误：\n" + simplifyError(runError);
+          setStatus("bad", "运行失败");
+        } else {
+          outputEl.textContent = runOutput || runMessage || "程序运行结束，但没有输出内容。请检查是否使用了 Console.WriteLine。";
+          setStatus("ok", "运行成功");
+        }
+
+        explainCode(result);
+      } catch (error) {
+        outputEl.textContent = [
+          "无法连接在线编译器。",
+          "",
+          "可能原因：网络限制、接口临时不可用，或学校网络拦截跨域请求。",
+          "建议：稍后重试；或把本页面部署后再访问；如果长期用于课堂，可改成学校自建 Judge0 / Piston 后端。",
+          "",
+          "技术信息：" + error.message
+        ].join("\n");
+        setStatus("bad", "连接失败");
+        explainCode();
+      } finally {
+        runBtn.disabled = false;
+      }
+    }
+
+    function simplifyError(text) {
+      return String(text)
+        .replaceAll("/home/wandbox/", "")
+        .replaceAll("prog.cs", "你的代码")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    function cleanOutput(text) {
+      return String(text).replace(/^\uFEFF/, "").replace(/\uFEFF/g, "");
+    }
+
+    function checkInputBeforeRun(code, stdinText) {
+      const readCount = (code.match(/Console\.ReadLine\s*\(/g) || []).length;
+      if (readCount === 0) return { ok: true };
+
+      const lines = stdinText
+        .replace(/\r\n/g, "\n")
+        .split("\n")
+        .filter(line => line.trim() !== "");
+
+      if (lines.length >= readCount) return { ok: true };
+
+      return {
+        ok: false,
+        message: [
+          "输入不足：当前代码使用了 " + readCount + " 次 Console.ReadLine()，但“标准输入”区域只有 " + lines.length + " 行有效输入。",
+          "",
+          "请在左侧或上方的“标准输入”区域补充测试数据，每次 ReadLine() 对应一行。",
+          "",
+          "示例：",
+          readCount === 1 ? "85" : Array.from({ length: readCount }, (_, index) => String((index + 1) * 5)).join("\n")
+        ].join("\n")
+      };
+    }
+
+    function prepareCodeForRun(code) {
+      let prepared = code;
+      if (/Console\.OutputEncoding\s*=/.test(prepared)) return prepared;
+
+      if (!/using\s+System\.Text\s*;/.test(prepared)) {
+        if (/using\s+System\s*;/.test(prepared)) {
+          prepared = prepared.replace(/using\s+System\s*;\s*/, match => match + "using System.Text;\n");
+        } else {
+          prepared = "using System.Text;\n" + prepared;
+        }
+      }
+
+      return prepared.replace(
+        /(static\s+void\s+Main\s*\([^)]*\)\s*\{)/,
+        "$1\n        Console.OutputEncoding = Encoding.UTF8;"
+      );
+    }
+
+    function explainCode(lastResult) {
+      const code = codeEl.value;
+      const blocks = [];
+      const lines = code.split("\n");
+
+      const add = (title, text) => blocks.push({ title, text });
+
+      if (/using\s+System\s*;/.test(code)) add("引用命名空间", "`using System;` 让程序可以直接使用 `Console`、`Math` 等常用类。");
+      if (/static\s+void\s+Main\s*\(/.test(code)) add("程序入口", "`Main` 方法是命令行程序开始执行的位置，运行时会从这里逐句执行。");
+      add("中文输出", "运行时会自动为 `Main` 方法加入 UTF-8 输出设置，尽量避免手机端查看中文时出现乱码。");
+      if (/Console\.WriteLine\s*\(/.test(code)) add("输出语句", "`Console.WriteLine` 会把内容输出到屏幕，并自动换行，适合查看程序结果。");
+      if (/Console\.Write\s*\(/.test(code)) add("提示输入", "`Console.Write` 输出后不换行，常用于提示用户输入数据。");
+      if (/Console\.ReadLine\s*\(/.test(code)) add("读取输入", "`Console.ReadLine()` 会读取一行文本；如果要当作数字使用，需要用 `int.Parse`、`double.Parse` 等转换。");
+      if (/\bint\b|\bdouble\b|\bstring\b|\bbool\b|\bchar\b/.test(code)) add("数据类型", "代码中使用了常见数据类型：`int` 表示整数，`double` 表示小数，`string` 表示字符串，`bool` 表示真假值。");
+      if (/\bif\s*\(/.test(code)) add("条件判断", "`if / else` 用来根据条件选择不同分支，条件表达式结果必须是 `true` 或 `false`。");
+      if (/\bfor\s*\(/.test(code)) add("for 循环", "`for` 循环适合次数明确的重复计算，例如累加、遍历数组下标。");
+      if (/\bwhile\s*\(/.test(code)) add("while 循环", "`while` 会在条件成立时反复执行循环体，要注意在循环中改变条件，避免死循环。");
+      if (/\bdo\s*\{/.test(code)) add("do while 循环", "`do while` 会先执行一次循环体，再判断条件，适合至少执行一次的场景。");
+      if (/\[\]/.test(code)) add("数组", "数组用来保存一组同类型数据，常与 `for` 循环配合，通过下标访问元素。");
+      if (/\bclass\s+\w+/.test(code)) add("类", "`class` 用来描述对象的共同特征和行为，字段保存数据，方法完成操作。");
+      if (/\bstruct\s+\w+/.test(code)) add("结构体", "`struct` 适合表示较简单的数据组合，例如坐标、日期、成绩记录。");
+      if (/\bnew\s+\w+\s*\(/.test(code)) add("创建对象", "`new` 会创建类或结构体的实例，对象创建后才能访问它的字段和方法。");
+
+      const suspicious = detectCommonIssues(code, lines);
+      if (suspicious.length) add("常见问题提醒", suspicious.join(" "));
+
+      if (lastResult && (lastResult.compiler_error || lastResult.program_error)) {
+        add("调试建议", makeDebugAdvice((lastResult.compiler_error || "") + "\n" + (lastResult.program_error || "")));
+      }
+
+      if (!blocks.length) {
+        add("开始编写", "当前代码较少。建议先写出 `using System;`、`class Program`、`static void Main()`，再逐步添加变量、判断、循环和输出。");
+      }
+
+      analysisEl.innerHTML = blocks.map(block => `
+        <article>
+          <h3>${escapeHtml(block.title)}</h3>
+          <div>${inlineCodeToHtml(block.text)}</div>
+        </article>
+      `).join("");
+    }
+
+    function detectCommonIssues(code, lines) {
+      const tips = [];
+      const openBraces = (code.match(/\{/g) || []).length;
+      const closeBraces = (code.match(/\}/g) || []).length;
+      if (openBraces !== closeBraces) tips.push("花括号 `{}` 数量不一致，请检查类、方法、if、for、while 的结束位置。");
+      if (!/static\s+void\s+Main\s*\(/.test(code)) tips.push("没有检测到 `static void Main()`，在线编译时可能找不到程序入口。");
+      if (/Console\.ReadLine\s*\(/.test(code) && !stdinEl.value.trim()) tips.push("代码读取了输入，但“标准输入”区域为空，运行时可能等待输入或转换失败。");
+      lines.forEach((line, index) => {
+        const trimmed = line.trim();
+        const mayNeedSemicolon = trimmed && !/[;{}:]$/.test(trimmed) && !/^(if|else|for|while|do|class|struct|using|namespace|public|private|static)\b/.test(trimmed) && !trimmed.startsWith("//");
+        if (mayNeedSemicolon && /[=+\-*/]|Console\.|int |double |string |bool /.test(trimmed)) {
+          tips.push(`第 ${index + 1} 行可能缺少分号。`);
+        }
+      });
+      return [...new Set(tips)].slice(0, 5);
+    }
+
+    function makeDebugAdvice(errorText) {
+      const text = String(errorText);
+      const advice = [];
+      if (/; expected|Unexpected symbol/.test(text)) advice.push("检查报错行附近是否缺少分号、括号或花括号。");
+      if (/The name .* does not exist|not exist in the current context/.test(text)) advice.push("检查变量名是否拼写一致，变量是否在使用前已经声明。");
+      if (/Cannot implicitly convert|cannot convert/i.test(text)) advice.push("检查数据类型是否匹配，例如字符串不能直接赋给整数变量。");
+      if (/Input string was not in a correct format|FormatException/.test(text)) advice.push("输入转换失败，确认输入区域填写的是数字，且每个 `ReadLine()` 对应一行输入。");
+      if (/Index was outside|IndexOutOfRange/.test(text)) advice.push("数组下标越界，数组下标从 0 开始，最大下标是 `Length - 1`。");
+      if (/timed out|Timeout/i.test(text)) advice.push("程序可能出现死循环，请检查 while 或 for 的循环条件是否会变化。");
+      return advice.length ? advice.join(" ") : "先看第一条错误信息和对应行号，通常第一处错误修正后，后面的连锁错误会减少。";
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[ch]));
+    }
+
+    function inlineCodeToHtml(text) {
+      return escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+    }
+
+    document.querySelector("#loadSampleBtn").addEventListener("click", () => loadSample(sampleSelect.value));
+    document.querySelector("#runBtn").addEventListener("click", runCode);
+    document.querySelector("#explainBtn").addEventListener("click", explainCode);
+    document.querySelector("#refreshExplainBtn").addEventListener("click", explainCode);
+    document.querySelector("#clearBtn").addEventListener("click", () => {
+      outputEl.textContent = "输出已清空。";
+      setStatus("", "准备就绪");
+    });
+    codeEl.addEventListener("keydown", event => {
+      if (event.key === "Tab") {
+        event.preventDefault();
+        const start = codeEl.selectionStart;
+        const end = codeEl.selectionEnd;
+        codeEl.value = codeEl.value.slice(0, start) + "    " + codeEl.value.slice(end);
+        codeEl.selectionStart = codeEl.selectionEnd = start + 4;
+      }
+    });
+
+    loadExerciseConfig();
+    loadSample("hello");
+  </script>
+</body>
+</html>

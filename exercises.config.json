@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-06-13",
+  "description": "手机 C# 算法学习调试器课堂习题配置文件。index.html 会优先读取本文件中的 exercises。",
+  "exercises": [
+    {
+      "title": "判断是否为7的倍数",
+      "keyword": "if else 输入",
+      "prompt": "输出50以内是7的倍数的整数。",
+      "starter": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        for (int i = 1; i <= 50; i++)\n        { \n          // 请在这里完成判断\n        }\n   }\n}",
+      "input": "",
+      "expectedOutput": "",
+      "answerNote": "答案不唯一，只要根据分数区间输出正确等级即可。"
+    },
+    {
+      "title": "while 循环累加",
+      "keyword": "while 循环 累加",
+      "prompt": "输入 3 个整数，使用 while 循环求和并输出结果。",
+      "starter": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        int sum = 0;\n        int count = 0;\n\n        while (count < 3)\n        {\n            // 请读取一个整数并累加\n\n            count++;\n        }\n\n        Console.WriteLine(sum);\n    }\n}",
+      "input": "3\n5\n7",
+      "expectedOutput": "15",
+      "answerNote": "可以在循环中使用 int.Parse(Console.ReadLine()) 读取每一行输入。"
+    },
+    {
+      "title": "数组最大值",
+      "keyword": "数组 for 最大值",
+      "prompt": "已有一个整数数组，请遍历数组并输出最大值。",
+      "starter": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        int[] nums = { 12, 45, 7, 89, 23 };\n        int max = nums[0];\n\n        // 请遍历数组，找出最大值\n\n        Console.WriteLine(max);\n    }\n}",
+      "input": "",
+      "expectedOutput": "89",
+      "answerNote": "答案不唯一，可以从下标 0 或 1 开始比较，只要最终输出 89 即可。"
+    }
+  ]
+}

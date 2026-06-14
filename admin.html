@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>课堂习题配置页</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --line: #e5e7eb;
+      --brand: #2563eb;
+      --brand-dark: #1d4ed8;
+      --ok: #047857;
+      --warn: #b45309;
+      --bad: #b91c1c;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 42%, #f8fafc 100%);
+    }
+
+    header, main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 14px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 6vw, 40px);
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+    }
+
+    p {
+      line-height: 1.65;
+    }
+
+    .subtitle, .small {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 960px) {
+      .grid {
+        grid-template-columns: 0.85fr 1.15fr;
+        align-items: start;
+      }
+    }
+
+    section, .card {
+      background: rgba(255,255,255,0.96);
+      border: 1px solid rgba(226,232,240,0.95);
+      border-radius: var(--radius);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .section-body {
+      padding: 14px 16px 16px;
+    }
+
+    label {
+      display: block;
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font: inherit;
+      outline: none;
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      font: 14px/1.55 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    }
+
+    textarea.code {
+      min-height: 300px;
+      background: var(--code-bg);
+      color: var(--code-text);
+    }
+
+    input:focus, textarea:focus {
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.14);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button, .file-label {
+      min-height: 40px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 650;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.primary {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    button.primary:active { background: var(--brand-dark); }
+
+    button.danger {
+      color: var(--bad);
+      border-color: #fecaca;
+      background: #fff7f7;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .exercise-item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+
+    .exercise-item.active {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .exercise-item strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .tag {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      background: #dbeafe;
+      color: #1e40af;
+      margin-right: 6px;
+      margin-top: 7px;
+    }
+
+    .notice {
+      border-left: 4px solid #bfdbfe;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .dot.bad { background: var(--bad); }
+
+    .json-preview {
+      min-height: 220px;
+      white-space: pre;
+      overflow: auto;
+      background: #0b1020;
+      color: #dbeafe;
+      border-radius: 14px;
+      padding: 13px;
+      font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    }
+
+    a { color: var(--brand); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>课堂习题配置页</h1>
+    <p class="subtitle">教师可在这里维护题目、关键字、学生待补全代码和正确运行结果。保存时会生成 <code>exercises.config.json</code> 文件，上传到网站根目录后，学生端 <code>index.html</code> 会自动读取。</p>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-head">
+        <h2>配置文件操作</h2>
+        <span class="status"><span id="statusDot" class="dot"></span><span id="statusText">准备就绪</span></span>
+      </div>
+      <div class="section-body">
+        <div class="toolbar">
+          <button class="primary" id="downloadBtn">生成并下载配置文件</button>
+          <button id="copyBtn">复制 JSON</button>
+          <button id="loadServerBtn">读取服务器当前配置</button>
+          <label class="file-label" for="importFile">导入本地配置文件</label>
+          <input id="importFile" type="file" accept="application/json,.json" />
+          <a href="index.html">返回学生页面</a>
+        </div>
+        <p class="notice">说明：Cloudflare Pages、GitHub Pages 这类免费静态平台不能让网页直接写回服务器文件。正确做法是：在本页面生成 <code>exercises.config.json</code>，再上传或提交到 GitHub 仓库根目录，平台会自动重新部署。</p>
+      </div>
+    </section>
+
+    <div class="grid" style="margin-top:14px;">
+      <aside class="card">
+        <div class="section-head">
+          <h2>习题列表</h2>
+          <button id="newBtn">新增习题</button>
+        </div>
+        <div class="section-body">
+          <ul class="list" id="exerciseList"></ul>
+        </div>
+      </aside>
+
+      <section>
+        <div class="section-head">
+          <h2>编辑习题</h2>
+          <div class="toolbar">
+            <button class="primary" id="saveBtn">保存当前习题</button>
+            <button class="danger" id="deleteBtn">删除当前习题</button>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="field">
+            <label for="title">习题名称</label>
+            <input id="title" placeholder="例如：成绩等级判断" />
+          </div>
+
+          <div class="field">
+            <label for="keyword">关键字。多个关键字可用空格、逗号或顿号分隔。</label>
+            <input id="keyword" placeholder="例如：if else 输入" />
+          </div>
+
+          <div class="field">
+            <label for="prompt">习题要求</label>
+            <textarea id="prompt" placeholder="写清楚学生需要完成什么功能"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="starter">学生待补全代码。这里放部分代码和注释提示。</label>
+            <textarea id="starter" class="code" spellcheck="false"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="input">测试输入。每个 <code>Console.ReadLine()</code> 对应一行，可为空。</label>
+            <textarea id="input" placeholder="例如：&#10;85"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="expectedOutput">正确运行结果。答案不唯一时，这里填写“期望输出结果”或判定说明。</label>
+            <textarea id="expectedOutput" placeholder="例如：良好"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="answerNote">答案说明。可说明哪些写法都算对，学生端会作为提示展示。</label>
+            <textarea id="answerNote" placeholder="例如：可以使用 if/else if/else，只要分数区间判断正确即可。"></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section style="margin-top:14px;">
+      <div class="section-head">
+        <h2>配置预览</h2>
+        <span class="small">文件名必须保持为 <code>exercises.config.json</code></span>
+      </div>
+      <div class="section-body">
+        <pre id="jsonPreview" class="json-preview"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const defaultExercises = [
+      {
+        title: "成绩等级判断",
+        keyword: "if else 输入",
+        prompt: "输入一个 0 到 100 的成绩，输出“优秀、良好、及格、不及格”。",
+        starter: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int score = int.Parse(Console.ReadLine());
+
+        // 请在这里完成判断
+    }
+}`,
+        input: "85",
+        expectedOutput: "良好",
+        answerNote: "答案不唯一，只要根据分数区间输出正确等级即可。"
+      },
+      {
+        title: "while 循环累加",
+        keyword: "while 循环 累加",
+        prompt: "输入 3 个整数，使用 while 循环求和并输出结果。",
+        starter: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int sum = 0;
+        int count = 0;
+
+        while (count < 3)
+        {
+            // 请读取一个整数并累加
+
+            count++;
+        }
+
+        Console.WriteLine(sum);
+    }
+}`,
+        input: "3\n5\n7",
+        expectedOutput: "15",
+        answerNote: "可以在循环中使用 int.Parse(Console.ReadLine()) 读取每一行输入。"
+      },
+      {
+        title: "数组最大值",
+        keyword: "数组 for 最大值",
+        prompt: "已有一个整数数组，请遍历数组并输出最大值。",
+        starter: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int[] nums = { 12, 45, 7, 89, 23 };
+        int max = nums[0];
+
+        // 请遍历数组，找出最大值
+
+        Console.WriteLine(max);
+    }
+}`,
+        input: "",
+        expectedOutput: "89",
+        answerNote: "答案不唯一，可以从下标 0 或 1 开始比较，只要最终输出 89 即可。"
+      }
+    ];
+
+    let exercises = structuredClone(defaultExercises);
+    let currentIndex = 0;
+
+    const fields = {
+      title: document.querySelector("#title"),
+      keyword: document.querySelector("#keyword"),
+      prompt: document.querySelector("#prompt"),
+      starter: document.querySelector("#starter"),
+      input: document.querySelector("#input"),
+      expectedOutput: document.querySelector("#expectedOutput"),
+      answerNote: document.querySelector("#answerNote")
+    };
+
+    const listEl = document.querySelector("#exerciseList");
+    const previewEl = document.querySelector("#jsonPreview");
+    const statusDot = document.querySelector("#statusDot");
+    const statusText = document.querySelector("#statusText");
+
+    function setStatus(type, text) {
+      statusDot.className = "dot" + (type ? " " + type : "");
+      statusText.textContent = text;
+    }
+
+    function renderList() {
+      listEl.innerHTML = "";
+      exercises.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.className = "exercise-item" + (index === currentIndex ? " active" : "");
+        li.innerHTML = `
+          <strong>${index + 1}. ${escapeHtml(item.title || "未命名习题")}</strong>
+          <span>${escapeHtml(item.prompt || "未填写题目要求")}</span>
+          <div>${keywordTags(item.keyword).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}</div>
+        `;
+        li.addEventListener("click", () => {
+          saveFormToCurrent(false);
+          currentIndex = index;
+          fillForm(item);
+          renderList();
+          updatePreview();
+        });
+        listEl.appendChild(li);
+      });
+    }
+
+    function keywordTags(keyword) {
+      return String(keyword || "").split(/[，,、\s]+/).filter(Boolean).slice(0, 5);
+    }
+
+    function fillForm(item) {
+      fields.title.value = item.title || "";
+      fields.keyword.value = item.keyword || "";
+      fields.prompt.value = item.prompt || "";
+      fields.starter.value = item.starter || "";
+      fields.input.value = item.input || "";
+      fields.expectedOutput.value = item.expectedOutput || "";
+      fields.answerNote.value = item.answerNote || "";
+    }
+
+    function readForm() {
+      return {
+        title: fields.title.value.trim(),
+        keyword: fields.keyword.value.trim(),
+        prompt: fields.prompt.value.trim(),
+        starter: fields.starter.value.replace(/\r\n/g, "\n").trim(),
+        input: fields.input.value.replace(/\r\n/g, "\n"),
+        expectedOutput: fields.expectedOutput.value.trim(),
+        answerNote: fields.answerNote.value.trim()
+      };
+    }
+
+    function saveFormToCurrent(showMessage = true) {
+      if (!exercises[currentIndex]) return false;
+      const item = readForm();
+      if (!item.title || !item.prompt || !item.starter) {
+        if (showMessage) setStatus("warn", "请至少填写习题名称、习题要求和待补全代码");
+        return false;
+      }
+      exercises[currentIndex] = item;
+      renderList();
+      updatePreview();
+      saveDraft();
+      if (showMessage) setStatus("ok", "当前习题已保存到页面草稿");
+      return true;
+    }
+
+    function newExercise() {
+      saveFormToCurrent(false);
+      exercises.push({
+        title: "新习题",
+        keyword: "关键字",
+        prompt: "请填写习题要求。",
+        starter: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        // 请在这里补全代码
+    }
+}`,
+        input: "",
+        expectedOutput: "",
+        answerNote: "答案不唯一，只要运行结果符合题目要求即可。"
+      });
+      currentIndex = exercises.length - 1;
+      fillForm(exercises[currentIndex]);
+      renderList();
+      updatePreview();
+      saveDraft();
+      setStatus("ok", "已新增习题");
+    }
+
+    function deleteCurrent() {
+      if (exercises.length <= 1) {
+        setStatus("warn", "至少保留一道习题");
+        return;
+      }
+      exercises.splice(currentIndex, 1);
+      currentIndex = Math.max(0, currentIndex - 1);
+      fillForm(exercises[currentIndex]);
+      renderList();
+      updatePreview();
+      saveDraft();
+      setStatus("ok", "已删除当前习题");
+    }
+
+    function buildConfig() {
+      return {
+        version: "1.0",
+        updatedAt: new Date().toISOString().slice(0, 10),
+        description: "手机 C# 算法学习调试器课堂习题配置文件。index.html 会优先读取本文件中的 exercises。",
+        exercises
+      };
+    }
+
+    function configText() {
+      return JSON.stringify(buildConfig(), null, 2);
+    }
+
+    function updatePreview() {
+      previewEl.textContent = configText();
+    }
+
+    function downloadConfig() {
+      saveFormToCurrent(false);
+      const text = configText();
+      const blob = new Blob([text], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "exercises.config.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatus("ok", "已生成 exercises.config.json，请上传到网站根目录");
+    }
+
+    async function copyJson() {
+      try {
+        saveFormToCurrent(false);
+        await navigator.clipboard.writeText(configText());
+        setStatus("ok", "JSON 已复制");
+      } catch {
+        setStatus("warn", "复制失败，请手动复制下方预览内容");
+      }
+    }
+
+    async function loadServerConfig() {
+      try {
+        const response = await fetch("exercises.config.json?ts=" + Date.now(), { cache: "no-store" });
+        if (!response.ok) throw new Error("没有找到服务器配置文件");
+        const config = await response.json();
+        applyConfig(config);
+        setStatus("ok", "已读取服务器当前配置");
+      } catch (error) {
+        setStatus("warn", error.message);
+      }
+    }
+
+    function importConfigFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const config = JSON.parse(reader.result);
+          applyConfig(config);
+          setStatus("ok", "已导入本地配置文件");
+        } catch {
+          setStatus("bad", "配置文件格式错误，请检查 JSON");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function applyConfig(config) {
+      const list = Array.isArray(config) ? config : config.exercises;
+      if (!Array.isArray(list) || list.length === 0) throw new Error("配置文件中没有 exercises 数组");
+      exercises = list.map(item => ({
+        title: String(item.title || item.name || "").trim(),
+        keyword: String(item.keyword || item.keywords || "").trim(),
+        prompt: String(item.prompt || item.question || item.description || "").trim(),
+        starter: String(item.starter || item.code || "").replace(/\r\n/g, "\n").trim(),
+        input: String(item.input || item.stdin || "").replace(/\r\n/g, "\n"),
+        expectedOutput: String(item.expectedOutput || item.answer || item.correctAnswer || "").trim(),
+        answerNote: String(item.answerNote || item.note || "").trim()
+      })).filter(item => item.title && item.prompt && item.starter);
+      if (exercises.length === 0) throw new Error("配置文件中没有有效习题");
+      currentIndex = 0;
+      fillForm(exercises[currentIndex]);
+      renderList();
+      updatePreview();
+      saveDraft();
+    }
+
+    function saveDraft() {
+      try {
+        localStorage.setItem("csharp-exercise-config-draft", JSON.stringify({ exercises, currentIndex }));
+      } catch {}
+    }
+
+    function loadDraft() {
+      try {
+        const draft = JSON.parse(localStorage.getItem("csharp-exercise-config-draft") || "null");
+        if (draft && Array.isArray(draft.exercises) && draft.exercises.length > 0) {
+          exercises = draft.exercises;
+          currentIndex = Math.min(Number(draft.currentIndex) || 0, exercises.length - 1);
+          setStatus("", "已读取浏览器草稿");
+        }
+      } catch {}
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[ch]));
+    }
+
+    Object.values(fields).forEach(field => {
+      field.addEventListener("input", () => {
+        saveFormToCurrent(false);
+        updatePreview();
+      });
+    });
+
+    document.querySelector("#saveBtn").addEventListener("click", () => saveFormToCurrent(true));
+    document.querySelector("#newBtn").addEventListener("click", newExercise);
+    document.querySelector("#deleteBtn").addEventListener("click", deleteCurrent);
+    document.querySelector("#downloadBtn").addEventListener("click", downloadConfig);
+    document.querySelector("#copyBtn").addEventListener("click", copyJson);
+    document.querySelector("#loadServerBtn").addEventListener("click", loadServerConfig);
+    document.querySelector("#importFile").addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if (file) importConfigFile(file);
+      event.target.value = "";
+    });
+
+    loadDraft();
+    fillForm(exercises[currentIndex]);
+    renderList();
+    updatePreview();
+  </script>
+</body>
+</html>
